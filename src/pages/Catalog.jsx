@@ -316,6 +316,10 @@ export default function Catalog() {
                   <button type="button" onClick={() => setAttempt((value) => value + 1)} className="btn-ghost">
                     Try again
                   </button>
+                  <Button href={whatsappLink()} variant="primary">
+                    <WhatsApp className="h-4 w-4" />
+                    Ask on WhatsApp
+                  </Button>
                 </div>
               </div>
             )}

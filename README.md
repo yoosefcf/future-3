@@ -52,11 +52,13 @@ src/data/categories.js      the six segments shown as editorial content on the h
 src/data/brands.js          Trimed (UCMED) and Black & Black Surgical
 src/data/seo.js             site URL, per-page titles and descriptions, schema builders
 src/components/Seo.jsx      per-route title, meta, canonical, Open Graph, JSON-LD
+src/components/HeroInstrument.jsx  the earlier drawn hero visual, no longer imported
 src/lib/api.js              the only file that talks to the API
 src/lib/products.js         reads the API product shape: _id, reference, category, price, images
 src/lib/filters.js          search, filter, sort and URL state
 src/pages/                  Home, About, Brands, Catalog, Product, Contact, Dashboard, NotFound
 public/brands/              manufacturer logos
+public/media/hero-instrument-set.jpg  home hero photo, Trimed set with lid, 1152 x 864
 public/og-image.jpg         1200 x 630 share image
 ```
 

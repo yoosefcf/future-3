@@ -4,7 +4,7 @@ import { getCategories, getProduct } from '../lib/api';
 import { categoryId, categoryIndex, categoryName, productId, relatedIds } from '../lib/products';
 import { site, whatsappLink, mailLink, telLink } from '../data/site';
 import { formatPrice } from '../lib/format';
-import { breadcrumbSchema, productSchema, productSeo } from '../data/seo';
+import { absoluteUrl, breadcrumbSchema, productSchema, productSeo } from '../data/seo';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
 import Button from '../components/Button';
@@ -34,14 +34,6 @@ const SPEC_LABELS = [
   ['reprocessing', 'Reprocessing'],
   ['barcode', 'Barcode'],
 ];
-
-const VIEW_LABELS = {
-  main: 'Main view',
-  hero: 'Hero view',
-  detail: 'Detail',
-  features: 'Features',
-  gallery: 'View',
-};
 
 function Faqs({ items }) {
   const [open, setOpen] = useState(0);
@@ -198,8 +190,8 @@ export default function Product() {
   const faqs = product.faqs || [];
   const related = state.related;
   const category = categoryName(product, state.categories);
-  const orderMessage = `Hello Future Medical, I would like to order: ${product.name} (${product.reference}).`;
   const seo = productSeo(product, category);
+  const orderMessage = `Hello Future Medical, I would like to order: ${product.name} (${product.reference})\n${absoluteUrl(seo.path)}`;
   const current = images[active] || images[0] || null;
 
   return (
@@ -239,7 +231,7 @@ export default function Product() {
                 <div className="relative aspect-square bg-white">
                   <SafeImage
                     src={current && current.url}
-                    alt={current ? current.alt || `${product.name}, ${VIEW_LABELS[current.viewType] || 'view'}` : product.name}
+                    alt={current ? current.alt || product.name : product.name}
                     width="800"
                     height="800"
                     fetchpriority="high"
@@ -254,12 +246,6 @@ export default function Product() {
                       </div>
                     }
                   />
-
-                  {current && (
-                    <span className="absolute left-0 top-0 bg-teal px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white">
-                      {VIEW_LABELS[current.viewType] || 'View'}
-                    </span>
-                  )}
                 </div>
 
                 {images.length > 1 && (
@@ -269,7 +255,7 @@ export default function Product() {
                         key={image.url}
                         type="button"
                         onClick={() => setActive(index)}
-                        aria-label={`Show ${VIEW_LABELS[image.viewType] || 'view'} ${index + 1}`}
+                        aria-label={`Show image ${index + 1}`}
                         aria-current={index === active}
                         className={cn(
                           'h-16 w-16 shrink-0 overflow-hidden rounded-sm border bg-white transition-colors',
@@ -278,7 +264,7 @@ export default function Product() {
                       >
                         <SafeImage
                           src={image.url}
-                          alt={image.alt || `${product.name}, ${VIEW_LABELS[image.viewType] || 'view'} thumbnail`}
+                          alt={image.alt || `${product.name}, image ${index + 1}`}
                           loading="lazy"
                           width="800"
                           height="800"
@@ -294,12 +280,8 @@ export default function Product() {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                <div className="flex items-center gap-3 border-t border-line px-4 py-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   <span>REF {product.reference}</span>
-                  <span className="flex items-center gap-1.5 text-teal">
-                    <Shield className="h-3.5 w-3.5" />
-                    {hasPrice ? 'In stock' : 'On request'}
-                  </span>
                 </div>
               </div>
 
@@ -334,11 +316,11 @@ export default function Product() {
               {product.name}
             </Reveal>
 
-            <Reveal delay={140} className="mt-4 flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              {product.family && <span>{product.family}</span>}
-              {product.family && product.availability && <span className="h-3 w-px bg-line" aria-hidden="true" />}
-              {product.availability && <span>{product.availability}</span>}
-            </Reveal>
+            {product.family && (
+              <Reveal delay={140} className="mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                <span>{product.family}</span>
+              </Reveal>
+            )}
 
             <Reveal delay={200} className="mt-6 flex items-end gap-3 border-y border-line py-5">
               {hasPrice ? (
@@ -496,7 +478,7 @@ export default function Product() {
 
       <div className="h-20 lg:hidden" aria-hidden="true" />
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="font-display text-[17px] leading-none text-ink">

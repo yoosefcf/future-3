@@ -41,15 +41,6 @@ export default function ProductCard({ product, delay = 0, className, categories 
             </div>
           }
         />
-
-        <span className="absolute right-2 top-2 rounded-full bg-night/85 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white">
-          {priced ? 'In stock' : 'On request'}
-        </span>
-
-        <span className="pointer-events-none absolute inset-x-3 bottom-3 flex translate-y-3 items-center justify-center gap-1.5 rounded-sm bg-paper/95 py-2 text-[11px] font-medium text-teal opacity-0 shadow-sm backdrop-blur transition-all duration-300 ease-soft group-hover:translate-y-0 group-hover:opacity-100">
-          View product
-          <ArrowUpRight className="h-3 w-3" />
-        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-4">

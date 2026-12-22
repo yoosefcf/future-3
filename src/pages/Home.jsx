@@ -23,7 +23,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  Scalpel,
   Shield,
   Star,
   Truck,
@@ -125,22 +124,16 @@ export default function Home() {
           <div ref={panelRef} className="relative">
             <Reveal variant="scale" delay={120} className="relative">
               <div className="corner-ticks relative overflow-hidden rounded border border-line bg-paper shadow-lift">
-                <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            
-                </div>
 
                 <div className="relative aspect-[5/3.4] overflow-hidden bg-porcelain">
-                  <div className="pointer-events-none absolute inset-0 chart-grid opacity-80" aria-hidden="true" />
                   <img
-                    src="/hero-bg.png"
-                    alt="Surgical instruments"
-                    className="h-full w-full object-cover brightness-110 saturate-110"
+                    src="/media/hero-instrument-set.jpg"
+                    alt="Trimed fat-grafting instrument set in its red tray beside the perforated lid, labelled with each cannula, filter adapter and handle"
+                    width={1152}
+                    height={864}
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover object-bottom"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-night/80 via-night/20 to-transparent" />
-
-                  <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-sm border border-line bg-paper/95 px-2.5 py-1.5 backdrop-blur">
-                    <Scalpel className="h-3.5 w-3.5 text-teal" />
-                  </div>
                 </div>
 
                 <dl className="divide-y divide-line/70 px-4 py-1">
