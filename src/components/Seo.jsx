@@ -36,7 +36,8 @@ export default function Seo({
     const pageDescription = description || defaultSeo.description;
     const origin = currentOrigin();
     const canonical = absoluteUrl(path);
-    const imageUrl = `${origin}${image || shareImage}`;
+    const share = image || shareImage;
+    const imageUrl = /^https?:\/\//i.test(share) ? share : `${origin}${share}`;
 
     document.title = pageTitle;
 

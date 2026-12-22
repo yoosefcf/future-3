@@ -136,7 +136,7 @@ export default function FilterPanel({
           <CheckRow
             key={category.id}
             checked={filters.cats.includes(category.id)}
-            label={category.title}
+            label={category.name}
             count={counts.cats[category.id] || 0}
             onChange={() => toggleIn('cats', category.id)}
           />

@@ -7,6 +7,7 @@ export const siteUrl = configuredUrl.replace(/\/+$/, '');
 export const shareImage = '/og-image.jpg';
 
 export function absoluteUrl(path = '/') {
+  if (/^https?:\/\//i.test(path)) return path;
   const clean = path.startsWith('/') ? path : `/${path}`;
   return `${siteUrl}${clean}`;
 }
@@ -75,10 +76,10 @@ export const pageSeo = {
   },
 };
 
-export function productSeo(product) {
+export function productSeo(product, categoryLabel = '') {
   const description = product.shortDescription
     ? `${product.shortDescription} Supplied in Egypt by Future Medical, REF ${product.reference}.`
-    : `${product.name} from ${product.manufacturer}, supplied in Egypt by Future Medical. REF ${product.reference}.`;
+    : `${product.name}${categoryLabel ? ` (${categoryLabel})` : ''} from ${product.manufacturer}, supplied in Egypt by Future Medical. REF ${product.reference}.`;
   const main = (product.images || [])[0];
   return {
     title: `${product.name} | ${product.manufacturer} ${product.reference}`,
@@ -123,7 +124,7 @@ export const websiteSchema = {
   inLanguage: 'en',
 };
 
-export function productSchema(product) {
+export function productSchema(product, categoryLabel = '') {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -135,7 +136,7 @@ export function productSchema(product) {
       '@type': 'Brand',
       name: product.manufacturer,
     },
-    category: (product.category || []).join(' > ') || undefined,
+    category: categoryLabel || undefined,
     url: absoluteUrl(`/products/${encodeURIComponent(product.reference)}`),
     image: (product.images || []).map((image) => absoluteUrl(image.url)).filter(Boolean),
   };
@@ -146,10 +147,9 @@ export function productSchema(product) {
       '@type': 'Offer',
       price: amount,
       priceCurrency: product.price.currency || 'USD',
-      availability:
-        product.price.isOnRequest || product.availability !== 'From stock or sourced to specification'
-          ? 'https://schema.org/PreOrder'
-          : 'https://schema.org/InStock',
+      availability: product.price.isOnRequest
+        ? 'https://schema.org/PreOrder'
+        : 'https://schema.org/InStock',
       url: absoluteUrl(`/products/${encodeURIComponent(product.reference)}`),
       seller: { '@id': `${siteUrl}/#organization` },
     };

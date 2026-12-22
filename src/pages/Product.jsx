@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getProduct } from '../lib/api';
+import { getCategories, getProduct } from '../lib/api';
+import { categoryId, categoryIndex, categoryName, productId, relatedIds } from '../lib/products';
 import { site, whatsappLink, mailLink, telLink } from '../data/site';
 import { formatPrice } from '../lib/format';
 import { breadcrumbSchema, productSchema, productSeo } from '../data/seo';
@@ -8,6 +9,7 @@ import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
 import Button from '../components/Button';
 import Seo from '../components/Seo';
+import SafeImage from '../components/SafeImage';
 import {
   ArrowRight,
   BadgeCheck,
@@ -80,27 +82,49 @@ function Block({ title, children }) {
 }
 
 export default function Product() {
-  const { slug } = useParams();
-  const [state, setState] = useState({ status: 'loading', product: null, error: '' });
+  const { reference } = useParams();
+  const [state, setState] = useState({ status: 'loading', product: null, related: [], categories: {}, error: '' });
   const [attempt, setAttempt] = useState(0);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    setState({ status: 'loading', product: null, error: '' });
+    setState({ status: 'loading', product: null, related: [], categories: {}, error: '' });
     setActive(0);
-    getProduct(slug)
-      .then((result) => {
-        if (alive) setState({ status: 'ready', product: result.product, error: '' });
-      })
-      .catch((error) => {
+
+    (async () => {
+      try {
+        const product = await getProduct(reference);
+        let categories = {};
+        const populated = product.category && typeof product.category === 'object' && product.category.name;
+
+        if (categoryId(product) && !populated) {
+          const list = await getCategories().catch(() => []);
+          categories = categoryIndex(list);
+        }
+
+        const ids = relatedIds(product).slice(0, 4);
+        const settled = await Promise.allSettled(ids.map((id) => getProduct(id)));
+        const related = settled.filter((item) => item.status === 'fulfilled').map((item) => item.value);
+
         if (!alive) return;
-        setState({ status: error.status === 404 ? 'missing' : 'error', product: null, error: error.message });
-      });
+        setState({ status: 'ready', product, related, categories, error: '' });
+      } catch (error) {
+        if (!alive) return;
+        setState({
+          status: error.status === 404 ? 'missing' : 'error',
+          product: null,
+          related: [],
+          categories: {},
+          error: error.message,
+        });
+      }
+    })();
+
     return () => {
       alive = false;
     };
-  }, [slug, attempt]);
+  }, [reference, attempt]);
 
   if (state.status === 'loading') {
     return (
@@ -172,10 +196,10 @@ export default function Product() {
   const features = product.features || [];
   const uses = product.clinicalUses || [];
   const faqs = product.faqs || [];
-  const related = product.relatedProducts || [];
-  const categoryPath = (product.category || []).join(' > ');
+  const related = state.related;
+  const category = categoryName(product, state.categories);
   const orderMessage = `Hello Future Medical, I would like to order: ${product.name} (${product.reference}).`;
-  const seo = productSeo(product);
+  const seo = productSeo(product, category);
   const current = images[active] || images[0] || null;
 
   return (
@@ -187,7 +211,7 @@ export default function Product() {
         image={seo.image}
         type="product"
         jsonLd={[
-          productSchema(product),
+          productSchema(product, category),
           breadcrumbSchema([
             { name: 'Home', path: '/' },
             { name: 'Products', path: '/products' },
@@ -213,24 +237,23 @@ export default function Product() {
             <div className="sticky top-24">
               <div className="corner-ticks relative overflow-hidden rounded border border-line bg-paper">
                 <div className="relative aspect-square bg-white">
-                  {current ? (
-                    <img
-                      src={current.url}
-                      alt={current.alt || `${product.name}, ${VIEW_LABELS[current.viewType] || 'view'}`}
-                      width="800"
-                      height="800"
-                      fetchpriority="high"
-                      className="h-full w-full object-contain p-6"
-                    />
-                  ) : (
-                    <div className="relative flex h-full w-full flex-col items-center justify-center gap-5 bg-[#132b3d]">
-                      <div className="pointer-events-none absolute inset-0 chart-grid opacity-70" aria-hidden="true" />
-                      <Scalpel className="relative h-20 w-20 text-teal/35" />
-                      <span className="relative max-w-[70%] text-center font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-muted/70">
-                        {categoryPath}
-                      </span>
-                    </div>
-                  )}
+                  <SafeImage
+                    src={current && current.url}
+                    alt={current ? current.alt || `${product.name}, ${VIEW_LABELS[current.viewType] || 'view'}` : product.name}
+                    width="800"
+                    height="800"
+                    fetchpriority="high"
+                    className="h-full w-full object-contain p-6"
+                    fallback={
+                      <div className="relative flex h-full w-full flex-col items-center justify-center gap-5 bg-[#132b3d]">
+                        <div className="pointer-events-none absolute inset-0 chart-grid opacity-70" aria-hidden="true" />
+                        <Scalpel className="relative h-20 w-20 text-teal/35" />
+                        <span className="relative max-w-[70%] text-center font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-muted/70">
+                          Photo on request
+                        </span>
+                      </div>
+                    }
+                  />
 
                   {current && (
                     <span className="absolute left-0 top-0 bg-teal px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white">
@@ -253,13 +276,18 @@ export default function Product() {
                           index === active ? 'border-teal' : 'border-line hover:border-teal/50',
                         )}
                       >
-                        <img
+                        <SafeImage
                           src={image.url}
                           alt={image.alt || `${product.name}, ${VIEW_LABELS[image.viewType] || 'view'} thumbnail`}
                           loading="lazy"
                           width="800"
                           height="800"
                           className="h-full w-full object-contain p-1"
+                          fallback={
+                            <span className="flex h-full w-full items-center justify-center bg-[#132b3d]">
+                              <Scalpel className="h-4 w-4 text-teal/40" />
+                            </span>
+                          }
                         />
                       </button>
                     ))}
@@ -294,10 +322,10 @@ export default function Product() {
           <div>
             <Reveal className="flex flex-wrap items-center gap-3">
               <span className="label-teal">{product.manufacturer}</span>
-              {categoryPath && (
+              {category && (
                 <>
                   <span className="h-px w-6 bg-line" aria-hidden="true" />
-                  <span className="label">{categoryPath}</span>
+                  <span className="label">{category}</span>
                 </>
               )}
             </Reveal>
@@ -307,9 +335,9 @@ export default function Product() {
             </Reveal>
 
             <Reveal delay={140} className="mt-4 flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              <span>{product.family}</span>
-              <span className="h-3 w-px bg-line" aria-hidden="true" />
-              <span>{product.availability}</span>
+              {product.family && <span>{product.family}</span>}
+              {product.family && product.availability && <span className="h-3 w-px bg-line" aria-hidden="true" />}
+              {product.availability && <span>{product.availability}</span>}
             </Reveal>
 
             <Reveal delay={200} className="mt-6 flex items-end gap-3 border-y border-line py-5">
@@ -459,7 +487,7 @@ export default function Product() {
 
             <div className="mt-8 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
               {related.map((item, index) => (
-                <ProductCard key={item.id || item.reference} product={item} delay={index * 70} />
+                <ProductCard key={productId(item)} product={item} categories={state.categories} delay={index * 70} />
               ))}
             </div>
           </div>

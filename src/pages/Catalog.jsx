@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getProducts } from '../lib/api';
-import { applyFilters, sortProducts, readFilters, writeFilters, activeChips, countActive, sortOptions, categoryPath, priceAmount } from '../lib/filters';
+import { getCategories, getProducts } from '../lib/api';
+import { categoryId, categoryIndex, categoryName, priceAmount, productId } from '../lib/products';
+import { applyFilters, sortProducts, readFilters, writeFilters, activeChips, countActive, sortOptions } from '../lib/filters';
 import ProductCard from '../components/ProductCard';
 import FilterPanel from '../components/catalog/FilterPanel';
 import FilterSheet from '../components/catalog/FilterSheet';
@@ -18,6 +19,7 @@ import { cn } from '../lib/cn';
 export default function Catalog() {
   const [params, setParams] = useSearchParams();
   const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [status, setStatus] = useState('loading');
   const [errorText, setErrorText] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -27,10 +29,11 @@ export default function Catalog() {
     let alive = true;
     setStatus('loading');
     setErrorText('');
-    getProducts()
-      .then((result) => {
+    Promise.all([getProducts(), getCategories().catch(() => [])])
+      .then(([products, categoryList]) => {
         if (!alive) return;
-        setItems(result.products);
+        setItems(products);
+        setCategories(categoryList);
         setStatus('ready');
       })
       .catch((error) => {
@@ -79,10 +82,12 @@ export default function Catalog() {
     setParams(new URLSearchParams(), { replace: true });
   }
 
-  const results = useMemo(
-    () => sortProducts(applyFilters(items, filters), filters.sort),
+  const categoryNames = useMemo(() => categoryIndex(categories), [categories]);
 
-    [items, signature],
+  const results = useMemo(
+    () => sortProducts(applyFilters(items, filters, categoryNames), filters.sort),
+
+    [items, signature, categoryNames],
   );
 
   const manufacturers = useMemo(() => {
@@ -91,15 +96,29 @@ export default function Catalog() {
   }, [items]);
 
   const segments = useMemo(() => {
-    const paths = [...new Set(items.map((item) => categoryPath(item)).filter(Boolean))].sort();
-    return paths.map((path) => ({ id: path, title: path }));
-  }, [items]);
+    const listed = categoryIndex(categories);
+    const used = new Map();
+
+    items.forEach((item) => {
+      const id = categoryId(item);
+      if (!id || used.has(id)) return;
+      used.set(id, { id, name: (listed[id] && listed[id].name) || categoryName(item, listed) || id });
+    });
+
+    const ordered = categories
+      .filter((category) => used.has(category._id))
+      .map((category) => ({ id: category._id, name: category.name }));
+
+    const unlisted = [...used.values()].filter((category) => !listed[category.id]);
+
+    return [...ordered, ...unlisted];
+  }, [items, categories]);
 
   const hasPrices = useMemo(() => items.some((item) => priceAmount(item) > 0), [items]);
 
   const counts = useMemo(() => {
-    const forBrands = applyFilters(items, filters, 'brand');
-    const forCats = applyFilters(items, filters, 'cat');
+    const forBrands = applyFilters(items, filters, categoryNames, 'brand');
+    const forCats = applyFilters(items, filters, categoryNames, 'cat');
 
     return {
       brands: Object.fromEntries(
@@ -108,11 +127,11 @@ export default function Catalog() {
       cats: Object.fromEntries(
         segments.map((category) => [
           category.id,
-          forCats.filter((item) => categoryPath(item) === category.id).length,
+          forCats.filter((item) => categoryId(item) === category.id).length,
         ]),
       ),
     };
-  }, [items, signature, manufacturers, segments]);
+  }, [items, signature, manufacturers, segments, categoryNames]);
 
   const chips = activeChips(filters, { categories: segments, brands: manufacturers });
   const activeCount = countActive(filters);
@@ -321,7 +340,12 @@ export default function Catalog() {
             {status === 'ready' && items.length > 0 && results.length > 0 && (
               <div key={signature} className="mt-6 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-3">
                 {results.map((product, index) => (
-                  <ProductCard key={product.slug} product={product} delay={Math.min(index, 8) * 45} />
+                  <ProductCard
+                    key={productId(product)}
+                    product={product}
+                    categories={categoryNames}
+                    delay={Math.min(index, 8) * 45}
+                  />
                 ))}
               </div>
             )}

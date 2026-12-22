@@ -15,7 +15,7 @@ const esc = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-const abs = (p) => `${siteUrl}${p.startsWith('/') ? p : `/${p}`}`;
+const abs = (p) => (/^https?:\/\//i.test(p) ? p : `${siteUrl}${p.startsWith('/') ? p : `/${p}`}`);
 
 function head({ title, description, path: routePath, image, type = 'website', noindex = false, jsonLd = null }) {
   const canonical = abs(routePath);
@@ -61,8 +61,8 @@ async function loadProducts() {
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error(`the API answered ${response.status}`);
-    const data = await response.json();
-    const list = Array.isArray(data) ? data : data?.products;
+    const payload = await response.json();
+    const list = Array.isArray(payload) ? payload : payload?.data;
     if (!Array.isArray(list)) throw new Error('the API payload had no products array');
     console.log(`prerender: read ${list.length} products from ${apiUrl}/products`);
     return list;
@@ -70,6 +70,24 @@ async function loadProducts() {
     console.log(`prerender: could not read products from ${apiUrl}/products (${error.message}).`);
     console.log('prerender: the product pages and their sitemap entries were skipped; the rest of the site was still written.');
     return null;
+  }
+}
+
+async function loadCategories() {
+  try {
+    const response = await fetch(`${apiUrl}/categories`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) throw new Error(`the API answered ${response.status}`);
+    const payload = await response.json();
+    const list = Array.isArray(payload) ? payload : payload?.data;
+    if (!Array.isArray(list)) throw new Error('the API payload had no categories array');
+    return list;
+  } catch (error) {
+    console.log(`prerender: could not read categories from ${apiUrl}/categories (${error.message}).`);
+    console.log('prerender: product pages were written without a category label.');
+    return [];
   }
 }
 
@@ -99,22 +117,32 @@ await writePage(pageSeo.dashboard.path, head({ ...pageSeo.dashboard, noindex: tr
 await fs.writeFile(path.join(dist, '404.html'), `${before}\n    ${head({ ...pageSeo.notFound, noindex: true })}\n    ${after}`, 'utf8');
 
 const products = await loadProducts();
+const categories = products ? await loadCategories() : [];
+const categoryNames = Object.fromEntries(categories.map((category) => [category._id, category.name]));
+
+function labelFor(product) {
+  if (product.category && typeof product.category === 'object' && product.category.name) return product.category.name;
+  const id = typeof product.category === 'string' ? product.category : '';
+  return (id && categoryNames[id]) || '';
+}
+
 let productPages = 0;
 
 if (products) {
   for (const product of products) {
-    const seo = productSeo(product);
+    const label = labelFor(product);
+    const seo = productSeo(product, label);
     await writePage(
       seo.path,
       head({
         ...seo,
         type: 'product',
         jsonLd: [
-          productSchema(product),
+          productSchema(product, label),
           breadcrumbSchema([
             { name: 'Home', path: '/' },
             { name: 'Products', path: '/products' },
-            { name: product.title, path: seo.path },
+            { name: product.name, path: seo.path },
           ]),
         ],
       }),

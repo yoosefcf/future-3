@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader';
 import Reveal from '../components/Reveal';
 import Button from '../components/Button';
 import Seo from '../components/Seo';
+import SafeImage from '../components/SafeImage';
 import { Check, Download, Grid, Shield } from '../components/Icons';
 import { cn } from '../lib/cn';
 
@@ -106,7 +107,16 @@ export default function Catalogues() {
                         catalog.logoOnDark ? 'bg-[#0b1b2b]' : 'bg-white',
                       )}
                     >
-                      <img src={catalog.logo} alt={catalog.brand} className="max-h-full max-w-full object-contain" />
+                      <SafeImage
+                        src={catalog.logo}
+                        alt={catalog.brand}
+                        className="max-h-full max-w-full object-contain"
+                        fallback={
+                          <span className="text-center font-display text-[13px] leading-tight text-ink">
+                            {catalog.brand}
+                          </span>
+                        }
+                      />
                     </span>
 
                     <div className="min-w-0 flex-1">

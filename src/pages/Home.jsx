@@ -4,6 +4,7 @@ import { site, whatsappLink, mailLink, telLink, mapsLink } from '../data/site';
 import { categories } from '../data/categories';
 import { brands } from '../data/brands';
 import { getProducts } from '../lib/api';
+import { productId } from '../lib/products';
 import { useParallax } from '../hooks/useParallax';
 import Reveal from '../components/Reveal';
 import SplitWords from '../components/SplitWords';
@@ -37,9 +38,9 @@ export default function Home() {
   useEffect(() => {
     let alive = true;
     getProducts()
-      .then((result) => {
+      .then((products) => {
         if (!alive) return;
-        setItems(result.products);
+        setItems(products);
         setCatalogStatus('ready');
       })
       .catch(() => {
@@ -125,6 +126,7 @@ export default function Home() {
             <Reveal variant="scale" delay={120} className="relative">
               <div className="corner-ticks relative overflow-hidden rounded border border-line bg-paper shadow-lift">
                 <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            
                 </div>
 
                 <div className="relative aspect-[5/3.4] overflow-hidden bg-porcelain">
@@ -235,7 +237,7 @@ export default function Home() {
           {featured.length > 0 ? (
             <div className="mt-10 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
               {featured.map((product, index) => (
-                <ProductCard key={product.slug} product={product} delay={index * 80} />
+                <ProductCard key={productId(product)} product={product} delay={index * 80} />
               ))}
             </div>
           ) : (

@@ -23,7 +23,7 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="official-brands" element={<Brands />} />
         <Route path="products" element={<Catalog />} />
-        <Route path="products/:slug" element={<Product />} />
+        <Route path="products/:reference" element={<Product />} />
         <Route path="catalogs" element={<Catalogues />} />
         <Route path="catalogues" element={<Navigate to="/catalogs" replace />} />
         <Route path="catalogs/:slug" element={<LegacyProduct />} />

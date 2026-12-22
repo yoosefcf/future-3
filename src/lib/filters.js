@@ -1,3 +1,7 @@
+import { categoryId, categoryName, priceAmount } from './products';
+
+export { priceAmount };
+
 export const sortOptions = [
   { id: 'featured', label: 'Featured' },
   { id: 'name-asc', label: 'Name: A–Z' },
@@ -32,14 +36,7 @@ export function countActive(filters) {
   return (filters.q ? 1 : 0) + filters.brands.length + filters.cats.length;
 }
 
-export const categoryPath = (product) => (product.category || []).join(' > ');
-
-export const priceAmount = (product) => {
-  const amount = product.price && product.price.amount;
-  return Number.isFinite(Number(amount)) ? Number(amount) : 0;
-};
-
-export function applyFilters(products, filters, ignore = null) {
+export function applyFilters(products, filters, categories = {}, ignore = null) {
   const query = filters.q.trim().toLowerCase();
 
   return products.filter((product) => {
@@ -50,7 +47,7 @@ export function applyFilters(products, filters, ignore = null) {
         product.manufacturerRef,
         product.reference,
         product.family,
-        categoryPath(product),
+        categoryName(product, categories),
         product.shortDescription,
         product.specifications ? Object.values(product.specifications).join(' ') : '',
       ]
@@ -64,7 +61,7 @@ export function applyFilters(products, filters, ignore = null) {
       return false;
     }
 
-    if (ignore !== 'cat' && filters.cats.length && !filters.cats.includes(categoryPath(product))) {
+    if (ignore !== 'cat' && filters.cats.length && !filters.cats.includes(categoryId(product))) {
       return false;
     }
 
@@ -109,7 +106,7 @@ export function activeChips(filters, { categories, brands }) {
 
   filters.cats.forEach((id) => {
     const category = categories.find((item) => item.id === id);
-    chips.push({ type: 'cat', value: id, label: category ? category.title : id });
+    chips.push({ type: 'cat', value: id, label: category ? category.name : id });
   });
 
   return chips;

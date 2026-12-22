@@ -1,5 +1,6 @@
 import PageHeader from '../components/PageHeader';
 import Reveal from '../components/Reveal';
+import SafeImage from '../components/SafeImage';
 import Seo from '../components/Seo';
 import { pageSeo } from '../data/seo';
 import { Check, WhatsApp } from '../components/Icons';
@@ -33,10 +34,15 @@ export default function Brands() {
                   }`}
                 >
                   <div className="pointer-events-none absolute inset-0 chart-grid opacity-70" aria-hidden="true" />
-                  <img
+                  <SafeImage
                     src={brand.logo}
                     alt={brand.name}
                     className="relative h-10 w-auto object-contain"
+                    fallback={
+                      <span className="relative px-6 text-center font-display text-2xl tracking-[-0.02em] text-ink">
+                        {brand.name}
+                      </span>
+                    }
                   />
                   <span className={`absolute bottom-4 left-4 font-mono text-[9px] uppercase tracking-[0.18em] ${brand.darkLogo ? 'text-white/50' : 'text-muted'}`}>
                     {brand.country}
