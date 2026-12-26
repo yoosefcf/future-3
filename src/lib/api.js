@@ -73,28 +73,10 @@ async function request(path, { method = 'GET', body, timeout = READ_TIMEOUT_MS, 
   }
 }
 
-export async function getProducts(params = {}) {
-  const queryString = new URLSearchParams(params).toString();
-
-  const path = queryString
-    ? `${endpoints.products}?${queryString}`
-    : endpoints.products;
-
-  const payload = await request(path);
-
-  if (!Array.isArray(payload.data)) {
-    throw apiError("The product list came back in an unexpected shape");
-  }
-
-  // نرجع البيانات كاملة (بما فيها معلومات الـ Pagination)
-  return {
-    products: payload.data,
-    total: payload.total,
-    totalPages: payload.totalPages,
-    currentPage: payload.currentPage,
-    hasNextPage: payload.hasNextPage,
-    hasPrevPage: payload.hasPrevPage,
-  };
+export async function getProducts() {
+  const payload = await request(endpoints.products);
+  if (!Array.isArray(payload.data)) throw apiError('The product list came back in an unexpected shape');
+  return payload.data;
 }
 
 export async function getProduct(key) {
