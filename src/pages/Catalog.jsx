@@ -5,7 +5,6 @@ import {
   categoryId,
   categoryIndex,
   categoryName,
-  priceAmount,
   productId,
 } from "../lib/products";
 import {
@@ -21,19 +20,11 @@ import FilterSheet from "../components/catalog/FilterSheet";
 import ActiveFilters from "../components/catalog/ActiveFilters";
 import Reveal from "../components/Reveal";
 import SplitWords from "../components/SplitWords";
-import {
-  ChevronDown,
-  Search,
-  Sliders,
-  Close,
-  Scalpel,
-  WhatsApp,
-} from "../components/Icons";
+import { Search, Sliders, Close, Scalpel, WhatsApp } from "../components/Icons";
 import { whatsappLink } from "../data/site";
 import Button from "../components/Button";
 import Seo from "../components/Seo";
 import { pageSeo } from "../data/seo";
-import { cn } from "../lib/cn";
 
 export default function Catalog() {
   const [params, setParams] = useSearchParams();
@@ -70,7 +61,7 @@ export default function Catalog() {
           limit: 20,
         };
 
-        // إضافة الـ filters
+        // إضافة الـ filters لو موجودة
         if (filters.brands && filters.brands.length > 0) {
           queryParams.brands = filters.brands.join(",");
         }
@@ -177,7 +168,7 @@ export default function Catalog() {
   }
 
   function toggleIn(key, value) {
-    const current = filters[key];
+    const current = filters[key] || [];
     const next = current.includes(value)
       ? current.filter((item) => item !== value)
       : [...current, value];
@@ -372,13 +363,15 @@ export default function Catalog() {
                       update({ q: "" });
                     } else if (chip.type === "brand") {
                       update({
-                        brands: filters.brands.filter(
+                        brands: (filters.brands || []).filter(
                           (id) => id !== chip.value,
                         ),
                       });
                     } else if (chip.type === "cat") {
                       update({
-                        cats: filters.cats.filter((id) => id !== chip.value),
+                        cats: (filters.cats || []).filter(
+                          (id) => id !== chip.value,
+                        ),
                       });
                     }
                   }}
