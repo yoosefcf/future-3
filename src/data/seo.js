@@ -141,20 +141,6 @@ export function productSchema(product, categoryLabel = '') {
     image: (product.images || []).map((image) => absoluteUrl(image.url)).filter(Boolean),
   };
 
-  const amount = product.price && product.price.amount;
-  if (amount > 0) {
-    schema.offers = {
-      '@type': 'Offer',
-      price: amount,
-      priceCurrency: product.price.currency || 'USD',
-      availability: product.price.isOnRequest
-        ? 'https://schema.org/PreOrder'
-        : 'https://schema.org/InStock',
-      url: absoluteUrl(`/products/${encodeURIComponent(product.reference)}`),
-      seller: { '@id': `${siteUrl}/#organization` },
-    };
-  }
-
   return schema;
 }
 

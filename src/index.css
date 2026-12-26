@@ -213,7 +213,7 @@
   }
 
   .page-in {
-    animation: pageIn 0.5s var(--ease-soft) both;
+    animation: pageIn 0.5s var(--ease-soft) backwards;
   }
 
   @keyframes pageIn {
@@ -375,11 +375,6 @@
 
   .accordion-open {
     grid-template-rows: 1fr;
-  }
-
-  .scroll-progress {
-    transform-origin: left;
-    transition: transform 0.12s linear;
   }
 
   .zoom-img {

@@ -113,7 +113,50 @@ for (const page of staticPages) {
   await writePage(page.path, head({ ...page, type: 'website' }));
 }
 
+await writePage('/register', head({
+  path: '/register',
+  title: 'Create an account | Future Medical',
+  description: 'Create a Future Medical account to keep your contact and delivery details in one place.',
+  noindex: true,
+}));
+await writePage('/login', head({
+  path: '/login',
+  title: 'Sign in | Future Medical',
+  description: 'Sign in to your Future Medical account.',
+  noindex: true,
+}));
+await writePage('/account', head({
+  path: '/account',
+  title: 'Your profile | Future Medical',
+  description: 'Your Future Medical account details.',
+  noindex: true,
+}));
+await writePage('/verify-email', head({
+  path: '/verify-email',
+  title: 'Email verification | Future Medical',
+  description: 'Confirm your Future Medical email address.',
+  noindex: true,
+}));
+await writePage('/reset-password', head({
+  path: '/reset-password',
+  title: 'New password | Future Medical',
+  description: 'Choose a new password for your Future Medical account.',
+  noindex: true,
+}));
+await writePage('/forgot-password', head({
+  path: '/forgot-password',
+  title: 'Forgot password | Future Medical',
+  description: 'Ask for a link to choose a new Future Medical password.',
+  noindex: true,
+}));
 await writePage(pageSeo.dashboard.path, head({ ...pageSeo.dashboard, noindex: true }));
+await writePage('/dashboard/login', head({
+  ...pageSeo.dashboard,
+  path: '/dashboard/login',
+  title: 'Sign in | Future Medical',
+  description: 'Sign in to manage the Future Medical product catalog.',
+  noindex: true,
+}));
 await fs.writeFile(path.join(dist, '404.html'), `${before}\n    ${head({ ...pageSeo.notFound, noindex: true })}\n    ${after}`, 'utf8');
 
 const products = await loadProducts();
@@ -181,10 +224,10 @@ const sitemap = [
 await fs.writeFile(path.join(dist, 'sitemap.xml'), sitemap, 'utf8');
 await fs.writeFile(
   path.join(dist, 'robots.txt'),
-  ['User-agent: *', 'Allow: /', 'Disallow: /dashboard', '', `Sitemap: ${abs('/sitemap.xml')}`, ''].join('\n'),
+  ['User-agent: *', 'Allow: /', 'Disallow: /dashboard', 'Disallow: /account', '', `Sitemap: ${abs('/sitemap.xml')}`, ''].join('\n'),
   'utf8',
 );
 
 console.log(
-  `prerender: ${staticPages.length + 1} static pages and ${productPages} product pages written, sitemap has ${urls.length + productEntries.length} urls.`,
+  `prerender: ${staticPages.length + 7} static pages and ${productPages} product pages written, sitemap has ${urls.length + productEntries.length} urls.`,
 );

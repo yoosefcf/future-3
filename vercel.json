@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/verify-email/:token", "destination": "/index.html" },
+    { "source": "/reset-password/:token", "destination": "/index.html" }
+  ]
+}

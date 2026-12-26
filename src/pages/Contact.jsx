@@ -158,8 +158,8 @@ export default function Contact() {
             </Reveal>
           </div>
 
-          <Reveal variant="right" delay={120}>
-            <div className="sticky top-24 rounded border border-line bg-paper p-6 shadow-plate sm:p-7">
+          <Reveal variant="right" delay={120} className="order-first lg:order-none">
+            <div className="rounded border border-line bg-paper p-6 shadow-plate sm:p-7 lg:sticky lg:top-24">
               <p className="label-teal">Request a quote</p>
               <h2 className="mt-2 font-display text-2xl tracking-[-0.02em] text-ink">Send us your list</h2>
               <p className="mt-2 text-[13px] leading-relaxed text-muted">

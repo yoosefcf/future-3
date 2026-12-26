@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getCategories, getProduct } from '../lib/api';
+import { getCategories, getProduct, getProducts } from '../lib/api';
+import { useCart } from '../lib/cart';
 import { categoryId, categoryIndex, categoryName, productId, relatedIds } from '../lib/products';
 import { site, whatsappLink, mailLink, telLink } from '../data/site';
-import { formatPrice } from '../lib/format';
 import { absoluteUrl, breadcrumbSchema, productSchema, productSeo } from '../data/seo';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
@@ -12,6 +12,7 @@ import Seo from '../components/Seo';
 import SafeImage from '../components/SafeImage';
 import {
   ArrowRight,
+  Cart as CartIcon,
   BadgeCheck,
   ChevronDown,
   Mail,
@@ -78,6 +79,8 @@ export default function Product() {
   const [state, setState] = useState({ status: 'loading', product: null, related: [], categories: {}, error: '' });
   const [attempt, setAttempt] = useState(0);
   const [active, setActive] = useState(0);
+  const [added, setAdded] = useState(false);
+  const { add } = useCart();
 
   useEffect(() => {
     let alive = true;
@@ -97,7 +100,21 @@ export default function Product() {
 
         const ids = relatedIds(product).slice(0, 4);
         const settled = await Promise.allSettled(ids.map((id) => getProduct(id)));
-        const related = settled.filter((item) => item.status === 'fulfilled').map((item) => item.value);
+        let related = settled.filter((item) => item.status === 'fulfilled').map((item) => item.value);
+
+        if (related.length < 3) {
+          const all = await getProducts().catch(() => []);
+          const segment = categoryId(product);
+          const brand = (product.manufacturer || '').trim().toLowerCase();
+          const picked = all.filter((item) => {
+            if (!item || productId(item) === productId(product)) return false;
+            if (related.some((entry) => productId(entry) === productId(item))) return false;
+            const sameSegment = segment && categoryId(item) === segment;
+            const sameBrand = brand && (item.manufacturer || '').trim().toLowerCase() === brand;
+            return Boolean(sameSegment || sameBrand);
+          });
+          related = related.concat(picked).slice(0, 4);
+        }
 
         if (!alive) return;
         setState({ status: 'ready', product, related, categories, error: '' });
@@ -180,8 +197,6 @@ export default function Product() {
 
   const product = state.product;
   const images = product.images || [];
-  const amount = product.price && product.price.amount;
-  const hasPrice = Number(amount) > 0 && !(product.price && product.price.isOnRequest);
   const specs = SPEC_LABELS.map(([key, label]) => [label, product.specifications && product.specifications[key]]).filter(
     ([, value]) => value,
   );
@@ -322,26 +337,6 @@ export default function Product() {
               </Reveal>
             )}
 
-            <Reveal delay={200} className="mt-6 flex items-end gap-3 border-y border-line py-5">
-              {hasPrice ? (
-                <>
-                  <span className="font-display text-[2.6rem] leading-none tracking-[-0.03em] text-ink">
-                    {formatPrice(amount)}
-                  </span>
-                  <span className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-                    {product.price.currency}
-                  </span>
-                </>
-              ) : (
-                <span className="font-display text-[2rem] leading-none tracking-[-0.03em] text-ink">
-                  Price on request
-                </span>
-              )}
-              <span className="mb-1.5 ml-auto font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                Confirmed on WhatsApp
-              </span>
-            </Reveal>
-
             {product.shortDescription && (
               <Reveal as="p" delay={260} className="mt-6 text-[14px] leading-relaxed text-muted sm:text-[15px]">
                 {product.shortDescription}
@@ -367,15 +362,28 @@ export default function Product() {
             )}
 
             <Reveal delay={380} className="mt-7 space-y-2.5">
-              <a
-                href={whatsappLink(orderMessage)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary w-full py-4 text-[14px]"
-              >
-                <WhatsApp className="h-5 w-5" />
-                Order on WhatsApp
-              </a>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <a
+                  href={whatsappLink(orderMessage)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary w-full py-4 text-[14px]"
+                >
+                  <WhatsApp className="h-5 w-5" />
+                  Order on WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    add(product, 1);
+                    setAdded(true);
+                  }}
+                  className="btn-ghost w-full py-4 text-[14px]"
+                >
+                  <CartIcon className="h-[18px] w-[18px] text-teal" />
+                  {added ? 'In your cart' : 'Add to cart'}
+                </button>
+              </div>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <a href={telLink} className="btn-ghost w-full">
                   <Phone className="h-4 w-4 text-teal" />
@@ -458,7 +466,7 @@ export default function Product() {
               <div>
                 <p className="label-teal">Related instruments</p>
                 <h2 className="mt-2 font-display text-2xl tracking-[-0.02em] text-ink sm:text-3xl">
-                  Same family, other sizes
+                  You may also like
                 </h2>
               </div>
               <Link to="/products" className="link-sweep hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-teal sm:flex">
@@ -467,7 +475,12 @@ export default function Product() {
               </Link>
             </div>
 
-            <div className="mt-8 grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4">
+            <div
+              className={cn(
+                'mt-8 grid grid-cols-2 gap-3.5 sm:gap-4',
+                related.length >= 4 ? 'lg:grid-cols-4' : 'sm:grid-cols-3',
+              )}
+            >
               {related.map((item, index) => (
                 <ProductCard key={productId(item)} product={item} categories={state.categories} delay={index * 70} />
               ))}
@@ -480,23 +493,9 @@ export default function Product() {
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="font-display text-[17px] leading-none text-ink">
-              {hasPrice ? (
-                <>
-                  {formatPrice(amount)}
-                  <span className="ml-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-                    {product.price.currency}
-                  </span>
-                </>
-              ) : (
-                <span className="text-[14px]">Price on request</span>
-              )}
-            </p>
-            <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
-              {site.whatsapp.display}
-            </p>
-          </div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+            {site.whatsapp.display}
+          </p>
           <a
             href={whatsappLink(orderMessage)}
             target="_blank"

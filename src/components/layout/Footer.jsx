@@ -11,10 +11,10 @@ export default function Footer() {
     <footer className="relative overflow-hidden bg-night text-white/60">
       <div className="pointer-events-none absolute inset-0 opacity-[0.07] dot-grid" aria-hidden="true" />
 
-      <div className="page-x relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-3">
-          <Logo tone="dark" className="mb-5" />
-          <p className="max-w-sm text-[13px] leading-relaxed">
+      <div className="page-x relative grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:gap-x-8 lg:grid-cols-12 lg:gap-8 lg:py-14">
+        <div className="col-span-2 lg:col-span-3">
+          <Logo tone="dark" className="mb-4 lg:mb-5" />
+          <p className="hidden max-w-sm text-[13px] leading-relaxed sm:block">
             Official distributor of globally recognized medical brands in Egypt, supplying surgical
             instruments, implants and healthcare solutions to hospitals and clinics nationwide.
           </p>
@@ -25,7 +25,7 @@ export default function Footer() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border-b border-white/20 pb-0.5 transition-colors hover:border-teal-tint hover:text-white"
+                className="inline-block border-b border-white/20 py-1.5 transition-colors hover:border-teal-tint hover:text-white"
               >
                 {social.label}
               </a>
@@ -34,11 +34,11 @@ export default function Footer() {
         </div>
 
         <div className="lg:col-span-2">
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Site</h3>
-          <ul className="space-y-2.5 text-[13px]">
+          <h3 className="mb-3 font-mono lg:mb-4 text-[10px] uppercase tracking-[0.18em] text-white/40">Site</h3>
+          <ul className="space-y-1.5 text-[13px] lg:space-y-2.5">
             {site.nav.map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className="transition-colors hover:text-white">
+                <Link to={item.to} className="inline-block py-1.5 transition-colors hover:text-white">
                   {item.label}
                 </Link>
               </li>
@@ -47,8 +47,8 @@ export default function Footer() {
         </div>
 
         <div className="lg:col-span-2">
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Brands</h3>
-          <ul className="space-y-2.5 text-[13px]">
+          <h3 className="mb-3 font-mono lg:mb-4 text-[10px] uppercase tracking-[0.18em] text-white/40">Brands</h3>
+          <ul className="space-y-1.5 text-[13px] lg:space-y-2.5">
             {brands.map((brand) => (
               <li key={brand.id}>{brand.name}</li>
             ))}
@@ -56,7 +56,7 @@ export default function Footer() {
         </div>
 
         <div className="lg:col-span-2">
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Visit</h3>
+          <h3 className="mb-3 font-mono lg:mb-4 text-[10px] uppercase tracking-[0.18em] text-white/40">Visit</h3>
           <ul className="space-y-3 text-[13px]">
             <li className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-teal-tint" />
@@ -75,23 +75,23 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div className="lg:col-span-3">
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Contact</h3>
-          <ul className="space-y-2.5 text-[13px]">
+        <div className="col-span-2 lg:col-span-3">
+          <h3 className="mb-3 font-mono lg:mb-4 text-[10px] uppercase tracking-[0.18em] text-white/40">Contact</h3>
+          <ul className="space-y-1.5 text-[13px] lg:space-y-2.5">
             <li>
-              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 transition-colors hover:text-white">
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 py-1.5 transition-colors hover:text-white">
                 <WhatsApp className="h-4 w-4 shrink-0 text-teal-tint" />
                 WhatsApp
               </a>
             </li>
             <li>
-              <a href={telLink} className="flex items-center gap-2.5 transition-colors hover:text-white">
+              <a href={telLink} className="flex items-center gap-2.5 py-1.5 transition-colors hover:text-white">
                 <Phone className="h-4 w-4 shrink-0 text-teal-tint" />
                 {site.phone.display}
               </a>
             </li>
             <li>
-              <a href={mailLink} className="flex items-center gap-2.5 transition-colors hover:text-white">
+              <a href={mailLink} className="flex items-center gap-2.5 py-1.5 transition-colors hover:text-white">
                 <Mail className="h-4 w-4 shrink-0 text-teal-tint" />
                 <span className="text-[12px]">{site.email}</span>
               </a>

@@ -61,7 +61,7 @@ export default function Home() {
         <div className="pointer-events-none absolute -right-32 top-10 h-80 w-80 rounded-full bg-teal-soft/80 blur-3xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-teal-soft/50 blur-3xl" aria-hidden="true" />
 
-        <div className="page-x relative grid gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:pb-24 lg:pt-20">
+        <div className="page-x relative grid gap-12 pb-16 pt-12 sm:pb-20 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:pb-24 lg:pt-20">
           <div>
             <Reveal className="mb-6 flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-2.5 rounded-sm border border-teal/25 bg-paper px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-teal">
@@ -124,6 +124,9 @@ export default function Home() {
           <div ref={panelRef} className="relative">
             <Reveal variant="scale" delay={120} className="relative">
               <div className="corner-ticks relative overflow-hidden rounded border border-line bg-paper shadow-lift">
+                <div className="flex items-center border-b border-line px-4 py-3">
+                  <span className="label">Instrument file</span>
+                </div>
 
                 <div className="relative aspect-[5/3.4] overflow-hidden bg-porcelain">
                   <img
@@ -164,7 +167,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="page-x py-14 sm:py-16">
+      <section className="page-x py-16 sm:py-20">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {site.stats.map((stat, index) => (
             <StatBlock key={stat.label} value={stat.value} label={stat.label} delay={index * 90} />
@@ -172,7 +175,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="page-x pb-16 sm:pb-20">
+      <div className="flex flex-col">
+      <section className="order-2 page-x pb-16 sm:pb-24 lg:order-none">
         <SectionHeading
           index="01"
           eyebrow="Segments"
@@ -213,7 +217,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-paper">
+      <section className="order-1 border-y border-line bg-paper lg:order-none">
         <div className="page-x py-16 sm:py-20">
           <SectionHeading
             index="02"
@@ -246,6 +250,8 @@ export default function Home() {
           )}
         </div>
       </section>
+
+      </div>
 
       <section className="page-x py-16 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">

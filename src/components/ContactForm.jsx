@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { sendContactMessage } from '../lib/api';
 import { site, whatsappLink } from '../data/site';
-import { Check, WhatsApp } from './Icons';
+import { Mail, WhatsApp } from './Icons';
 import { categories } from '../data/categories';
 
 const empty = {
@@ -13,6 +12,21 @@ const empty = {
   message: '',
 };
 
+const fieldClass =
+  'mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted/50 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/25';
+
+function draftLink(values) {
+  const subject = values.organization.trim()
+    ? `Website enquiry — ${values.organization.trim()}`
+    : 'Website enquiry';
+  const lines = [`Name: ${values.name.trim()}`, `Phone / WhatsApp: ${values.phone.trim()}`];
+  if (values.email.trim()) lines.push(`Email: ${values.email.trim()}`);
+  if (values.organization.trim()) lines.push(`Hospital / clinic: ${values.organization.trim()}`);
+  if (values.interest) lines.push(`Segment: ${values.interest}`);
+  lines.push('', values.message.trim());
+  return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 export default function ContactForm() {
   const [values, setValues] = useState(empty);
   const [state, setState] = useState('idle');
@@ -21,37 +35,47 @@ export default function ContactForm() {
     setValues((current) => ({ ...current, [event.target.name]: event.target.value }));
   }
 
-  async function onSubmit(event) {
+  function onSubmit(event) {
     event.preventDefault();
-    setState('sending');
-    try {
-      await sendContactMessage(values);
-      setState('sent');
-      setValues(empty);
-    } catch {
-      setState('error');
-    }
+    const link = draftLink(values);
+    window.location.href = link;
+    setState('draft');
   }
 
-  if (state === 'sent') {
+  function startOver() {
+    setValues(empty);
+    setState('idle');
+  }
+
+  if (state === 'draft') {
     return (
       <div className="rounded border border-teal/30 bg-teal-soft/50 p-7 text-center">
         <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-sm bg-teal text-white">
-          <Check className="h-5 w-5" />
+          <Mail className="h-5 w-5" />
         </span>
-        <h3 className="mt-4 font-display text-xl text-ink">Message sent</h3>
+        <h3 className="mt-4 font-display text-xl text-ink">Your message is in a draft</h3>
         <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
-          Thank you — our team replies within one working day. For anything urgent, WhatsApp is faster.
+          We opened your mail app with these details already written. Press send there and it reaches the team. If
+          nothing opened, write to {site.email} or send the same message on WhatsApp.
         </p>
-        <a
-          href={whatsappLink()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-primary mt-5"
-        >
-          <WhatsApp className="h-4 w-4" />
-          WhatsApp {site.whatsapp.display}
-        </a>
+        <div className="mt-5 flex flex-col gap-2">
+          <a href={draftLink(values)} className="btn-ghost w-full">
+            <Mail className="h-4 w-4" />
+            Open the draft again
+          </a>
+          <a
+            href={whatsappLink(`Hello Future Medical, ${values.name.trim()} here. ${values.message.trim()}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary w-full"
+          >
+            <WhatsApp className="h-4 w-4" />
+            WhatsApp {site.whatsapp.display}
+          </a>
+          <button type="button" onClick={startOver} className="mt-1 text-[12.5px] text-muted hover:text-teal">
+            Write another message
+          </button>
+        </div>
       </div>
     );
   }
@@ -67,7 +91,7 @@ export default function ContactForm() {
             value={values.name}
             onChange={setField}
             placeholder="Dr. Sara Hassan"
-            className="mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted/50 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/25"
+            className={fieldClass}
           />
         </label>
 
@@ -80,7 +104,7 @@ export default function ContactForm() {
             onChange={setField}
             placeholder="01X XXX XXXX"
             inputMode="tel"
-            className="mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted/50 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/25"
+            className={fieldClass}
           />
         </label>
 
@@ -92,7 +116,7 @@ export default function ContactForm() {
             value={values.email}
             onChange={setField}
             placeholder="you@hospital.com"
-            className="mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted/50 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/25"
+            className={fieldClass}
           />
         </label>
 
@@ -103,19 +127,14 @@ export default function ContactForm() {
             value={values.organization}
             onChange={setField}
             placeholder="Organization name"
-            className="mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted/50 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/25"
+            className={fieldClass}
           />
         </label>
       </div>
 
       <label className="block">
         <span className="label">Segment</span>
-        <select
-          name="interest"
-          value={values.interest}
-          onChange={setField}
-          className="mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/25"
-        >
+        <select name="interest" value={values.interest} onChange={setField} className={fieldClass}>
           <option value="">Not sure yet</option>
           {categories.map((category) => (
             <option key={category.id} value={category.title}>
@@ -134,23 +153,16 @@ export default function ContactForm() {
           onChange={setField}
           rows={5}
           placeholder="Product names, quantities, or the procedure you are equipping for."
-          className="mt-1.5 w-full resize-none rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] leading-relaxed text-ink placeholder:text-muted/50 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/25"
+          className={`${fieldClass} resize-none leading-relaxed`}
         />
       </label>
 
-      {state === 'error' && (
-        <p className="rounded-sm border border-sand/40 bg-sand/10 px-3 py-2.5 text-[12.5px] leading-relaxed text-ink">
-          The message could not be sent right now. Please WhatsApp us on {site.whatsapp.display} or email{' '}
-          {site.email} — we will pick it up straight away.
-        </p>
-      )}
-
-      <button type="submit" disabled={state === 'sending'} className="btn-primary w-full py-3.5 disabled:opacity-60">
-        {state === 'sending' ? 'Sending…' : 'Send message'}
+      <button type="submit" className="btn-primary w-full py-3.5">
+        Write the email
       </button>
 
       <p className="text-center font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">
-        We reply within one working day
+        Opens in your mail app — we reply within one working day
       </p>
     </form>
   );
