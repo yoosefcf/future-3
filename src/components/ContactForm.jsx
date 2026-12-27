@@ -90,7 +90,7 @@ export default function ContactForm() {
             name="name"
             value={values.name}
             onChange={setField}
-            placeholder="Dr. Sara Hassan"
+            placeholder=""
             className={fieldClass}
           />
         </label>

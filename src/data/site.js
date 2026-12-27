@@ -37,7 +37,7 @@ export const site = {
 
   socials: [
     { label: 'Facebook', href: 'https://www.facebook.com/share/176TYG6xbX/' },
-    { label: 'Instagram', href: 'https://www.instagram.com/futyremedical' },
+    { label: 'Instagram', href: 'https://www.instagram.com/_future_medical' },
   ],
 
   nav: [

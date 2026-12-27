@@ -218,7 +218,7 @@ export default function Register() {
                     autoComplete="name"
                     value={form.name}
                     onChange={setField}
-                    placeholder="Dr. Soad Amr"
+                    placeholder=""
                     className={inputClass}
                     required
                     maxLength={50}
