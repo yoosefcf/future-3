@@ -11,14 +11,14 @@ import { register, resendVerification } from '../lib/api';
 import { useSession } from '../lib/session';
 
 const inputClass =
-  'mt-2 block w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-sm text-ink placeholder:text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
+  'mt-2 block w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-sm text-ink :text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 
 const emptyForm = { name: '', email: '', phone: '', password: '', confirm: '' };
 
 const benefits = [
-  ['Your details saved once', 'Name, phone and delivery addresses live on your profile instead of in a message thread.'],
+  ['Your details saved once', 'Name and delivery addresses live on your profile instead of in a message thread.'],
   ['You keep control', 'Change your password or contact details yourself, whenever they change.'],
   ['The catalog stays open', 'Browsing products and catalogs never needs an account. The product dashboard stays admin only.'],
 ];
@@ -29,10 +29,12 @@ function problemWith(form) {
   const phone = form.phone.trim();
   if (name.length < 2) return 'Enter your full name, at least 2 characters.';
   if (name.length > 50) return 'Your name cannot be longer than 50 characters.';
-  if (!email && !phone) return 'Add an email address or a phone number, so we can reach you.';
+  // Phone sign-up is suspended, so an email address is the one contact we ask for.
+  if (!email) return 'Add an email address, so we can reach you.';
   if (email && !EMAIL_PATTERN.test(email)) return 'Enter a valid email address, for example name@hospital.com.';
-  if (phone.length > 20) return 'The phone number cannot be longer than 20 characters.';
-  if (phone && phone.replace(/[^0-9]/g, '').length < 8) return 'Enter a full phone number, including the country code.';
+  // Kept for when phone sign-up comes back:
+  // if (phone.length > 20) return 'The phone number cannot be longer than 20 characters.';
+  // if (phone && phone.replace(/[^0-9]/g, '').length < 8) return 'Enter a full phone number, including the country code.';
   if (form.password.length < 8) return 'Use at least 8 characters for your password.';
   if (form.password !== form.confirm) return 'The two passwords do not match.';
   return '';
@@ -218,7 +220,6 @@ export default function Register() {
                     autoComplete="name"
                     value={form.name}
                     onChange={setField}
-                    placeholder=""
                     className={inputClass}
                     required
                     maxLength={50}
@@ -234,12 +235,12 @@ export default function Register() {
                     autoComplete="email"
                     value={form.email}
                     onChange={setField}
-                    placeholder="name@hospital.com"
                     className={inputClass}
                     disabled={busy}
                   />
                 </label>
 
+                {/* Phone sign-up is suspended for now. Uncomment this field to bring it back.
                 <label className="block">
                   <span className="label">Phone number</span>
                   <input
@@ -248,7 +249,7 @@ export default function Register() {
                     autoComplete="tel"
                     value={form.phone}
                     onChange={setField}
-                    placeholder="+20 100 000 0000"
+                    ="+20 100 000 0000"
                     className={inputClass}
                     maxLength={20}
                     disabled={busy}
@@ -257,6 +258,7 @@ export default function Register() {
                     One of the two is enough. Add both if you want us to reach you either way.
                   </span>
                 </label>
+                */}
 
                 <label className="block">
                   <span className="label">Password</span>
@@ -266,7 +268,6 @@ export default function Register() {
                     autoComplete="new-password"
                     value={form.password}
                     onChange={setField}
-                    placeholder="At least 8 characters"
                     className={inputClass}
                     required
                     minLength={8}
@@ -282,7 +283,6 @@ export default function Register() {
                     autoComplete="new-password"
                     value={form.confirm}
                     onChange={setField}
-                    placeholder="Repeat the password"
                     className={inputClass}
                     required
                     disabled={busy}

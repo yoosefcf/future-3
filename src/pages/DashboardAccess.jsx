@@ -50,10 +50,16 @@ export function DashboardGate({ children }) {
   if (!user) return <Navigate to="/dashboard/login" replace />;
   if (user.role !== 'admin') {
     return (
-      <AccessPanel title="Admin access required" description="This account is not an admin. Sign out and use an admin account to manage products.">
+      <AccessPanel
+        title="This page is for admins"
+        description="The product dashboard belongs to the admin account. Yours is a customer account, so there is nothing to manage here. The products, catalogs and your profile work as usual."
+      >
         <div className="mt-5 flex flex-wrap items-center gap-4">
-          <SignOutButton />
+          <Link to="/products" className="btn-primary px-4 py-2 text-[12.5px]">
+            <span>Browse products</span>
+          </Link>
           <Link to="/account" className="text-sm text-teal underline-offset-4 hover:underline">Your profile</Link>
+          <SignOutButton />
         </div>
       </AccessPanel>
     );
@@ -96,7 +102,7 @@ export function DashboardLogin() {
       <form onSubmit={submit} className="mt-6 space-y-4" aria-busy={busy}>
         {(error || (!hideNotice && notice)) && <p role="alert" className="rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{error || notice}</p>}
         <label className="block">
-          <span className="label">Email or phone</span>
+          <span className="label">Email</span>
           <input type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} required disabled={busy} />
         </label>
         <label className="block">

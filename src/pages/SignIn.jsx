@@ -7,7 +7,7 @@ import { homePathFor } from '../lib/user';
 import { useSession } from '../lib/session';
 
 const inputClass =
-  'mt-2 block w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-sm text-ink placeholder:text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
+  'mt-2 block w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-sm text-ink :text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
 
 export default function SignIn() {
   const { user, notice, signIn } = useSession();
@@ -92,7 +92,7 @@ export default function SignIn() {
             )}
 
             <label className="block">
-              <span className="label">Email or phone</span>
+              <span className="label">Email</span>
               <input
                 type="text"
                 inputMode="email"
@@ -102,7 +102,6 @@ export default function SignIn() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 className={inputClass}
-                placeholder="name@hospital.com or 0100 000 0000"
                 required
                 disabled={busy}
               />
@@ -116,7 +115,6 @@ export default function SignIn() {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 className={inputClass}
-                placeholder="Your password"
                 required
                 disabled={busy}
               />

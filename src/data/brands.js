@@ -2,6 +2,7 @@ export const brands = [
   {
     id: 'black-black',
     name: 'Black & Black Surgical',
+    manufacturer: 'Black & Black Surgical',
     country: 'United States',
     countryEn: 'USA',
     logo: '/brands/black-black.png',
@@ -24,6 +25,7 @@ export const brands = [
   {
     id: 'trimed',
     name: 'Trimed (UCMED)',
+    manufacturer: 'Trimed',
     country: 'Turkey',
     countryEn: 'Turkey',
     logo: '/brands/trimed.png',

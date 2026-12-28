@@ -6,7 +6,7 @@ import Button from '../components/Button';
 import { resetPassword } from '../lib/api';
 
 const inputClass =
-  'mt-1.5 block w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-sm text-ink placeholder:text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
+  'mt-1.5 block w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-sm text-ink :text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
 
 export default function ResetPassword() {
   const { token } = useParams();
@@ -102,7 +102,6 @@ export default function ResetPassword() {
                     value={form.next}
                     onChange={setField}
                     className={inputClass}
-                    placeholder="At least 8 characters"
                     disabled={busy}
                   />
                 </label>
@@ -116,7 +115,6 @@ export default function ResetPassword() {
                     value={form.confirm}
                     onChange={setField}
                     className={inputClass}
-                    placeholder="Repeat the new password"
                     disabled={busy}
                   />
                   {form.confirm && form.confirm !== form.next && (

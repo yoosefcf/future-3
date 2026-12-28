@@ -19,7 +19,7 @@ export default function Layout() {
         </div>
       </main>
       <Footer />
-      <WhatsAppFab />
+      {!pathname.startsWith('/dashboard') && <WhatsAppFab />}
       <ScrollTopButton />
     </div>
   );

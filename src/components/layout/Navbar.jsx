@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { site, whatsappLink, mailLink, telLink } from '../../data/site';
 import { useScrolled } from '../../hooks/useScrolled';
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll';
-import { Cart, Clock, Close, Mail, MapPin, Menu, Phone, WhatsApp } from '../Icons';
+import { Cart, ChevronDown, Clock, Close, Mail, MapPin, Menu, Phone, WhatsApp } from '../Icons';
 import Logo from '../Logo';
 import SafeImage from '../SafeImage';
 import { cn } from '../../lib/cn';
@@ -36,29 +36,83 @@ function TopLink({ to, end, children }) {
   );
 }
 
-function UserChip({ user }) {
+function AvatarMenu({ user, onSignOut }) {
   const admin = user.role === 'admin';
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    function onDown(event) {
+      if (box.current && !box.current.contains(event.target)) setOpen(false);
+    }
+    function onKey(event) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const itemClass =
+    'flex w-full items-center gap-2 rounded-sm px-3 py-2.5 text-left text-[13px] text-ink transition-colors hover:bg-teal-soft hover:text-teal';
+
   return (
-    <Link
-      to="/account"
-      aria-label={admin ? 'Your admin profile' : 'Your profile'}
-      className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line py-1 pl-1 pr-2.5 text-[12.5px] text-ink transition-colors hover:border-teal hover:text-teal"
-    >
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-teal-soft font-mono text-[10px] tracking-[0.06em] text-teal">
-        <SafeImage
-          src={user.avatar}
-          alt=""
-          className="h-full w-full object-cover"
-          fallback={initialsOf(user.name)}
-        />
-      </span>
-      <span className="max-w-[92px] truncate xl:max-w-[130px]">{user.name || 'Your account'}</span>
-      {admin && (
-        <span className="hidden shrink-0 rounded-sm bg-teal-soft px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-teal xl:inline">
-          Admin
+    <div ref={box} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={admin ? 'Account menu, signed in as admin' : 'Account menu'}
+        className={cn(
+          'flex items-center gap-2 rounded-full border py-1 pl-1 pr-2 text-[12.5px] text-ink transition-colors',
+          open ? 'border-teal text-teal' : 'border-line hover:border-teal hover:text-teal',
+        )}
+      >
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-teal-soft font-mono text-[10px] tracking-[0.06em] text-teal">
+          <SafeImage src={user.avatar} alt="" className="h-full w-full object-cover" fallback={initialsOf(user.name)} />
         </span>
+        <span className="hidden max-w-[110px] truncate xl:block xl:max-w-[140px]">{user.name || 'Your account'}</span>
+        <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 transition-transform duration-300', open && 'rotate-180')} />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-50 mt-2 w-56 rounded border border-line bg-paper p-1.5 shadow-plate"
+        >
+          <p className="px-3 pb-1.5 pt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Account</p>
+          <Link role="menuitem" to="/account" className={itemClass} onClick={() => setOpen(false)}>
+            Profile
+          </Link>
+          {admin && (
+            <Link role="menuitem" to="/dashboard" className={itemClass} onClick={() => setOpen(false)}>
+              Dashboard
+            </Link>
+          )}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onSignOut();
+            }}
+            className={cn(itemClass, 'mt-1 border-t border-line pt-2.5')}
+          >
+            Log out
+          </button>
+        </div>
       )}
-    </Link>
+    </div>
   );
 }
 
@@ -109,16 +163,6 @@ export default function Navbar() {
 
   const isAdmin = user?.role === 'admin';
 
-  const signedInLinks = (
-    <>
-      <TopLink to="/" end>
-        Home
-      </TopLink>
-      {isAdmin && <TopLink to="/dashboard">Dashboard</TopLink>}
-      <TopLink to="/account">Profile</TopLink>
-    </>
-  );
-
   return (
     <>
       <header
@@ -140,17 +184,15 @@ export default function Navbar() {
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-            {user
-              ? signedInLinks
-              : site.nav.map((item) => (
-                  <TopLink key={item.to} to={item.to} end={item.to === '/'}>
-                    {item.label}
-                  </TopLink>
-                ))}
+            {site.nav.map((item) => (
+              <TopLink key={item.to} to={item.to} end={item.to === '/'}>
+                {item.label}
+              </TopLink>
+            ))}
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
-            <Link
+            {/* <Link
               to="/cart"
               className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-teal hover:text-teal"
               aria-label={count ? `Cart, ${count} items` : 'Cart'}
@@ -161,7 +203,7 @@ export default function Navbar() {
                   {count > 99 ? '99+' : count}
                 </span>
               )}
-            </Link>
+            </Link> */}
             {phase === 'loading' ? (
               <span className="hidden h-9 w-28 rounded-full border border-line lg:block" aria-hidden="true" />
             ) : user ? (
@@ -191,16 +233,7 @@ export default function Navbar() {
                     )}
                   </div>
                 )}
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="hidden shrink-0 whitespace-nowrap rounded-full border border-teal/45 px-4 py-2 text-[12.5px] text-teal transition-colors hover:bg-teal hover:text-white lg:inline-flex"
-                >
-                  Logout
-                </button>
-                <div className="hidden shrink-0 lg:block">
-                  <UserChip user={user} />
-                </div>
+                <AvatarMenu user={user} onSignOut={handleSignOut} />
               </>
             ) : (
               <>
@@ -269,10 +302,7 @@ export default function Navbar() {
             </Link>
             {user ? (
               <>
-                <Link
-                  to="/account"
-                  className="mt-4 flex items-center gap-3 rounded border border-line bg-paper p-4 transition-colors hover:border-teal"
-                >
+                <div className="mt-4 flex items-center gap-3 rounded border border-line bg-paper p-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-teal-soft font-mono text-[11px] text-teal">
                     <SafeImage
                       src={user.avatar}
@@ -292,7 +322,7 @@ export default function Navbar() {
                     </span>
                     <span className="block truncate text-[11.5px] text-muted">{user.email}</span>
                   </span>
-                </Link>
+                </div>
 
                 {needsVerification && (
                   <div className="mt-3">
@@ -319,17 +349,7 @@ export default function Navbar() {
 
                 <p className="mb-1 mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Menu</p>
                 <ul>
-                  {(isAdmin
-                    ? [
-                        { label: 'Home', to: '/' },
-                        { label: 'Dashboard', to: '/dashboard' },
-                        { label: 'Profile', to: '/account' },
-                      ]
-                    : [
-                        { label: 'Home', to: '/' },
-                        { label: 'Profile', to: '/account' },
-                      ]
-                  ).map((item, index) => (
+                  {site.nav.map((item, index) => (
                     <li key={item.label}>
                       <NavLink
                         to={item.to}
@@ -348,13 +368,46 @@ export default function Navbar() {
                   ))}
                 </ul>
 
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="btn-primary mt-6 w-full py-3.5 text-[14px]"
-                >
-                  <span>Logout</span>
-                </button>
+                <p className="mb-1 mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Account</p>
+                <ul>
+                  <li>
+                    <NavLink
+                      to="/account"
+                      className={({ isActive }) =>
+                        cn(
+                          'flex min-h-[52px] items-center border-b border-line py-3 text-[14px] transition-colors',
+                          isActive ? 'text-teal' : 'text-ink',
+                        )
+                      }
+                    >
+                      Profile
+                    </NavLink>
+                  </li>
+                  {isAdmin && (
+                    <li>
+                      <NavLink
+                        to="/dashboard"
+                        className={({ isActive }) =>
+                          cn(
+                            'flex min-h-[52px] items-center border-b border-line py-3 text-[14px] transition-colors',
+                            isActive ? 'text-teal' : 'text-ink',
+                          )
+                        }
+                      >
+                        Dashboard
+                      </NavLink>
+                    </li>
+                  )}
+                  <li>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="flex min-h-[52px] w-full items-center border-b border-line py-3 text-left text-[14px] text-ink transition-colors hover:text-teal"
+                    >
+                      Log out
+                    </button>
+                  </li>
+                </ul>
               </>
             ) : (
               <>
@@ -406,14 +459,14 @@ export default function Navbar() {
               </a>
             </div>
 
-            <div className="mt-5 rounded border border-line bg-paper p-4">
+            {/* <div className="mt-5 rounded border border-line bg-paper p-4">
               <p className="label mb-2">Visit</p>
               <p className="text-[13px] text-ink">{site.location.lines[0]}</p>
               <p className="mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                 <Clock className="h-3 w-3 text-teal" />
                 Sun–Thu 9:00–18:00
               </p>
-            </div>
+            </div> */}
           </nav>
         </div>
       </div>

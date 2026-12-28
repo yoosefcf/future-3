@@ -125,7 +125,6 @@ export default function Home() {
             <Reveal variant="scale" delay={120} className="relative">
               <div className="corner-ticks relative overflow-hidden rounded border border-line bg-paper shadow-lift">
                 <div className="flex items-center border-b border-line px-4 py-3">
-                  <span className="label">Instrument file</span>
                 </div>
 
                 <div className="relative aspect-[5/3.4] overflow-hidden bg-porcelain">

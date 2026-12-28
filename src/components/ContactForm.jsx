@@ -13,7 +13,7 @@ const empty = {
 };
 
 const fieldClass =
-  'mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted/50 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/25';
+  'mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink :text-muted/50 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/25';
 
 function draftLink(values) {
   const subject = values.organization.trim()
@@ -90,7 +90,6 @@ export default function ContactForm() {
             name="name"
             value={values.name}
             onChange={setField}
-            placeholder=""
             className={fieldClass}
           />
         </label>
@@ -102,7 +101,6 @@ export default function ContactForm() {
             name="phone"
             value={values.phone}
             onChange={setField}
-            placeholder="01X XXX XXXX"
             inputMode="tel"
             className={fieldClass}
           />
@@ -115,7 +113,6 @@ export default function ContactForm() {
             name="email"
             value={values.email}
             onChange={setField}
-            placeholder="you@hospital.com"
             className={fieldClass}
           />
         </label>
@@ -126,7 +123,6 @@ export default function ContactForm() {
             name="organization"
             value={values.organization}
             onChange={setField}
-            placeholder="Organization name"
             className={fieldClass}
           />
         </label>
@@ -152,7 +148,6 @@ export default function ContactForm() {
           value={values.message}
           onChange={setField}
           rows={5}
-          placeholder="Product names, quantities, or the procedure you are equipping for."
           className={`${fieldClass} resize-none leading-relaxed`}
         />
       </label>

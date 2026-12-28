@@ -8,7 +8,7 @@ import { requestPasswordReset, requestPhoneResetCode, resetPassword, verifyPhone
 import { cn } from '../lib/cn';
 
 const inputClass =
-  'mt-1.5 block w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-sm text-ink placeholder:text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
+  'mt-1.5 block w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-sm text-ink :text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
 
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 
@@ -193,6 +193,7 @@ export default function ForgotPassword() {
         <div className="w-full max-w-md rounded-lg border border-line bg-paper p-6 shadow-plate sm:p-9">
           <Logo tone="light" compact className="border-b border-line pb-5" />
 
+          {/* Reset by phone is suspended for now. Uncomment this tab strip and the phone steps below to bring it back.
           <div className="mt-6 flex gap-1 rounded-full border border-line p-1" role="tablist" aria-label="Reset by">
             <button type="button" role="tab" aria-selected={mode === 'email'} onClick={() => setMode('email')} className={switchClass(mode === 'email')}>
               By email
@@ -201,6 +202,7 @@ export default function ForgotPassword() {
               By phone
             </button>
           </div>
+          */}
 
           {mode === 'email' ? (
             done ? (
@@ -256,7 +258,6 @@ export default function ForgotPassword() {
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       className={inputClass}
-                      placeholder="name@hospital.com"
                       disabled={busy}
                     />
                   </label>
@@ -271,7 +272,10 @@ export default function ForgotPassword() {
                 </Link>
               </>
             )
-          ) : step === 'done' ? (
+          ) : (
+            /* Phone reset steps are suspended for now. Uncomment the tab strip above and this block to bring them back.
+
+            step === 'done' ? (
             <>
               <p className="label-teal mt-6">Password reset</p>
               <h1 className="mt-2 font-display text-[1.9rem] leading-tight tracking-[-0.03em] text-ink">Your password is changed</h1>
@@ -344,7 +348,7 @@ export default function ForgotPassword() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     className={inputClass}
-                    placeholder="At least 8 characters"
+                    ="At least 8 characters"
                     disabled={phoneBusy}
                   />
                 </label>
@@ -357,7 +361,7 @@ export default function ForgotPassword() {
                     value={confirm}
                     onChange={(event) => setConfirm(event.target.value)}
                     className={inputClass}
-                    placeholder="Repeat the new password"
+                    ="Repeat the new password"
                     disabled={phoneBusy}
                   />
                   {confirm && confirm !== password && (
@@ -389,7 +393,7 @@ export default function ForgotPassword() {
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
                     className={inputClass}
-                    placeholder="+20 100 000 0000"
+                    ="+20 100 000 0000"
                     disabled={phoneBusy}
                   />
                 </label>
@@ -403,6 +407,8 @@ export default function ForgotPassword() {
                 Back to sign in
               </Link>
             </>
+            */
+            null
           )}
         </div>
       </div>

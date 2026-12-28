@@ -73,10 +73,49 @@ async function request(path, { method = 'GET', body, timeout = READ_TIMEOUT_MS, 
   }
 }
 
-export async function getProducts() {
-  const payload = await request(endpoints.products);
+export async function getProductPage({ page = 1, limit = 20, search = '', manufacturer = '', category = '' } = {}) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (search) params.set('search', search);
+  if (manufacturer) params.set('manufacturer', manufacturer);
+  if (category) params.set('category', category);
+
+  const payload = await request(`${endpoints.products}?${params.toString()}`);
   if (!Array.isArray(payload.data)) throw apiError('The product list came back in an unexpected shape');
-  return payload.data;
+
+  return {
+    items: payload.data,
+    total: Number(payload.total) || payload.data.length,
+    totalPages: Number(payload.totalPages) || 1,
+    currentPage: Number(payload.currentPage) || page,
+    hasNextPage: Boolean(payload.hasNextPage),
+  };
+}
+
+export async function countProducts(filters = {}) {
+  const page = await getProductPage({ ...filters, page: 1, limit: 1 });
+  return page.total;
+}
+
+const PRODUCTS_PER_REQUEST = 1000;
+
+export async function getProducts() {
+  const payload = await request(`${endpoints.products}?limit=${PRODUCTS_PER_REQUEST}`);
+  if (!Array.isArray(payload.data)) throw apiError('The product list came back in an unexpected shape');
+
+  // The API answers 20 at a time unless a bigger limit is asked for, so keep asking while it says there is more.
+  const items = [...payload.data];
+  let page = payload.currentPage || 1;
+  let more = Boolean(payload.hasNextPage);
+
+  while (more) {
+    page += 1;
+    const next = await request(`${endpoints.products}?limit=${PRODUCTS_PER_REQUEST}&page=${page}`);
+    if (!Array.isArray(next.data)) break;
+    items.push(...next.data);
+    more = Boolean(next.hasNextPage);
+  }
+
+  return items;
 }
 
 export async function getProduct(key) {

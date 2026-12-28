@@ -56,14 +56,26 @@ async function loadProducts() {
   }
 
   try {
-    const response = await fetch(`${apiUrl}/products`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) throw new Error(`the API answered ${response.status}`);
-    const payload = await response.json();
-    const list = Array.isArray(payload) ? payload : payload?.data;
-    if (!Array.isArray(list)) throw new Error('the API payload had no products array');
+    // The API answers 20 at a time unless a bigger limit is asked for, so keep asking while it says there is more.
+    const list = [];
+    let page = 1;
+    let more = true;
+
+    while (more) {
+      const response = await fetch(`${apiUrl}/products?limit=1000&page=${page}`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!response.ok) throw new Error(`the API answered ${response.status}`);
+      const payload = await response.json();
+      const batch = Array.isArray(payload) ? payload : payload?.data;
+      if (!Array.isArray(batch)) throw new Error('the API payload had no products array');
+      list.push(...batch);
+      more = Boolean(payload?.hasNextPage);
+      page += 1;
+      if (page > 50) break;
+    }
+
     console.log(`prerender: read ${list.length} products from ${apiUrl}/products`);
     return list;
   } catch (error) {

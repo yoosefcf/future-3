@@ -64,7 +64,7 @@ function Group({ title, children, defaultOpen = true, hint }) {
 export default function FilterPanel({
   filters,
   update,
-  toggleIn,
+  pick,
   clear,
   search,
   setSearch,
@@ -87,9 +87,8 @@ export default function FilterPanel({
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search instruments, SKU…"
           aria-label="Search products"
-          className="w-full rounded-sm border border-line bg-porcelain py-2.5 pl-9 pr-9 text-[13.5px] text-ink placeholder:text-muted/60 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/30"
+          className="w-full rounded-sm border border-line bg-porcelain py-2.5 pl-9 pr-9 text-[13.5px] text-ink :text-muted/60 focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal/30"
         />
         {search && (
           <button
@@ -126,19 +125,19 @@ export default function FilterPanel({
             checked={filters.brands.includes(brand.id)}
             label={brand.name}
             count={counts.brands[brand.id] || 0}
-            onChange={() => toggleIn('brands', brand.id)}
+            onChange={() => pick('brands', brand.id)}
           />
         ))}
       </Group>
 
-      <Group title="Segment" hint="Grouped by product family — add as many as you need.">
+      <Group title="Segment" hint="One segment at a time.">
         {visibleCats.map((category) => (
           <CheckRow
             key={category.id}
             checked={filters.cats.includes(category.id)}
             label={category.name}
             count={counts.cats[category.id] || 0}
-            onChange={() => toggleIn('cats', category.id)}
+            onChange={() => pick('cats', category.id)}
           />
         ))}
 

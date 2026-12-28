@@ -11,7 +11,7 @@ import { initialsOf } from '../lib/user';
 import { useSession } from '../lib/session';
 
 const inputClass =
-  'mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink placeholder:text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
+  'mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2.5 text-[13.5px] text-ink :text-muted/50 outline-none transition-colors focus:border-teal disabled:opacity-60';
 
 const BIO_LIMIT = 500;
 const GENDERS = [
@@ -392,7 +392,7 @@ export default function Account() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-display text-xl tracking-[-0.02em] text-ink">Profile details</h2>
-                  <p className="mt-1 text-[12.5px] text-muted">Name, phone and the address you order to.</p>
+                  <p className="mt-1 text-[12.5px] text-muted">Name, date of birth and the address you order to.</p>
                 </div>
                 {loading && <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Loading</span>}
               </div>
@@ -420,6 +420,7 @@ export default function Account() {
                       />
                     </Field>
 
+                    {/* Phone is suspended for now. The saved number is kept on the account and sent back unchanged. Uncomment this field to bring it back.
                     <Field label="Phone">
                       <input
                         type="tel"
@@ -428,11 +429,12 @@ export default function Account() {
                         value={form.phone}
                         onChange={setField}
                         className={inputClass}
-                        placeholder="+20 100 000 0000"
+                        ="+20 100 000 0000"
                         maxLength={20}
                         disabled={busyProfile || loading}
                       />
                     </Field>
+                    */}
 
                     <Field label="Date of birth">
                       <input
@@ -475,7 +477,6 @@ export default function Account() {
                       rows={4}
                       maxLength={BIO_LIMIT}
                       className={inputClass}
-                      placeholder="Your hospital, specialty or what you usually order."
                       disabled={busyProfile || loading}
                     />
                   </Field>

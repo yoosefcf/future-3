@@ -147,8 +147,7 @@ export default function Contact() {
               {site.socials.map((social) => (
                 <a
                   key={social.label}
-                  href={social.href}
-                  target="_blank"
+                  href={social.href} 
                   rel="noopener noreferrer"
                   className="rounded-sm border border-line bg-paper px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink transition-colors hover:border-teal hover:text-teal"
                 >

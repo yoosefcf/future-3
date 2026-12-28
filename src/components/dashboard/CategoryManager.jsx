@@ -5,7 +5,7 @@ import { Check, Close, Plus } from '../Icons';
 import { cn } from '../../lib/cn';
 
 const inputClass =
-  'mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2 text-[13.5px] text-ink placeholder:text-muted/50 focus:border-teal focus:outline-none';
+  'mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2 text-[13.5px] text-ink :text-muted/50 focus:border-teal focus:outline-none';
 
 const emptyForm = { name: '', description: '', parent: '', isActive: true };
 

@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createProduct, deleteProduct, getCategories, getProducts, updateProduct } from '../lib/api';
 import { categoryId, categoryName, productId } from '../lib/products';
 import Seo from '../components/Seo';
+import Modal from '../components/Modal';
 import CategoryManager from '../components/dashboard/CategoryManager';
 import { useSession } from '../lib/session';
 import { SignOutButton } from './DashboardAccess';
@@ -39,7 +40,7 @@ const emptyForm = {
 };
 
 const inputClass =
-  'mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2 text-[13.5px] text-ink placeholder:text-muted/50 focus:border-teal focus:outline-none';
+  'mt-1.5 w-full rounded-sm border border-line bg-porcelain px-3 py-2 text-[13.5px] text-ink focus:border-teal focus:outline-none';
 
 function Field({ label, hint, children }) {
   return (
@@ -109,7 +110,8 @@ export default function Dashboard() {
   const [removals, setRemovals] = useState([]);
   const [files, setFiles] = useState([]);
   const [status, setStatus] = useState({ kind: 'idle', text: '' });
-  const formRef = useRef(null);
+  const [dialogError, setDialogError] = useState('');
+  const [dialog, setDialog] = useState(null);
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('products');
@@ -168,21 +170,16 @@ export default function Dashboard() {
     return options;
   }, [categories, form.category, items]);
 
+  const dialogOpen = Boolean(dialog);
+  const closeDialog = () => {
+    if (busy) return;
+    setDialog(null);
+    setDialogError('');
+  };
+
   function setField(event) {
     const { name, value, type, checked } = event.target;
     setForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
-  }
-
-  function revealForm() {
-    if (typeof window === 'undefined' || window.matchMedia('(min-width: 1024px)').matches) return;
-    requestAnimationFrame(() => {
-      const node = formRef.current;
-      if (!node) return;
-      const header = document.querySelector('header');
-      const offset = (header ? header.getBoundingClientRect().height : 0) + 12;
-      const top = node.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' });
-    });
   }
 
   function startNew() {
@@ -192,8 +189,8 @@ export default function Dashboard() {
     setRemovals([]);
     setFiles([]);
     setImageError('');
-    setStatus({ kind: 'idle', text: '' });
-    revealForm();
+    setDialogError('');
+    setDialog({ mode: 'new' });
   }
 
   function startEdit(product) {
@@ -203,8 +200,13 @@ export default function Dashboard() {
     setRemovals([]);
     setFiles([]);
     setImageError('');
-    setStatus({ kind: 'idle', text: '' });
-    revealForm();
+    setDialogError('');
+    setDialog({ mode: 'edit', product });
+  }
+
+  function askDelete(product) {
+    setDialogError('');
+    setDialog({ mode: 'delete', product });
   }
 
   function toggleRemoval(url) {
@@ -284,24 +286,22 @@ export default function Dashboard() {
     if (busy) return;
     const problem = problemWithForm();
     if (problem) {
-      setStatus({ kind: 'error', text: problem });
+      setDialogError(problem);
       return;
     }
 
     const editing = Boolean(editingId);
     setBusy(true);
-    setStatus({ kind: 'saving', text: editing ? 'Saving…' : 'Adding…' });
+    setDialogError('');
 
     try {
       const saved = editing
         ? await write(updateProduct, editingId, buildBody())
         : await write(createProduct, buildBody());
       const notice = editing ? 'Changes saved.' : 'Product added.';
-      if (editing && saved) startEdit(saved);
-      else startNew();
+      setDialog(null);
       if (!editing) setQuery('');
       setStatus({ kind: 'saved', text: notice });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       try {
         await refresh();
       } catch (error) {
@@ -314,20 +314,23 @@ export default function Dashboard() {
         setStatus({ kind: 'warning', text: `${notice} The list could not refresh: ${error.message}` });
       }
     } catch (error) {
-      setStatus({ kind: 'error', text: error.message });
+      setDialogError(error.message);
     } finally {
       setBusy(false);
     }
   }
 
-  async function remove(product) {
-    if (busy || !window.confirm(`Delete “${product.name}”? Its images are deleted from the server too.`)) return;
+  async function confirmDelete() {
+    const product = dialog && dialog.product;
+    if (!product || busy) return;
     const id = productId(product);
     setBusy(true);
-    setStatus({ kind: 'saving', text: 'Deleting…' });
+    setDialogError('');
+
     try {
       await write(deleteProduct, id);
-      if (editingId === id) startNew();
+      setDialog(null);
+      if (editingId === id) setEditingId('');
       setItems((current) => current.filter((item) => productId(item) !== id));
       setStatus({ kind: 'saved', text: 'Product deleted.' });
       try {
@@ -336,11 +339,14 @@ export default function Dashboard() {
         setStatus({ kind: 'warning', text: `Product deleted. The list could not refresh: ${error.message}` });
       }
     } catch (error) {
-      setStatus({ kind: 'error', text: error.message });
+      setDialogError(error.message);
     } finally {
       setBusy(false);
     }
   }
+
+  const deleting = dialog && dialog.mode === 'delete' ? dialog.product : null;
+  const editing = dialog && dialog.mode === 'edit';
 
   return (
     <section className="page-x py-10 lg:py-14">
@@ -367,9 +373,9 @@ export default function Dashboard() {
           </div>
           <SignOutButton disabled={busy} />
           {tab === 'products' && (
-            <button type="button" onClick={startNew} disabled={busy} className="btn-ghost">
+            <button type="button" onClick={startNew} disabled={busy} className="btn-primary px-4 py-2.5 text-[13px]">
               <Plus className="h-4 w-4" />
-              New product
+              <span>New product</span>
             </button>
           )}
         </div>
@@ -413,17 +419,15 @@ export default function Dashboard() {
       )}
 
       {tab === 'products' ? (
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_440px]">
-        <div>
-          <div className="relative">
+        <div className="mt-6">
+          <div className="relative max-w-md">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search name, reference, manufacturer…"
               aria-label="Search products"
-              className="w-full rounded-sm border border-line bg-porcelain py-2.5 pl-9 pr-3 text-[13.5px] text-ink placeholder:text-muted/60 focus:border-teal focus:outline-none"
+              className="w-full rounded-sm border border-line bg-porcelain py-2.5 pl-9 pr-3 text-[13.5px] text-ink :text-muted/60 focus:border-teal focus:outline-none"
             />
           </div>
 
@@ -452,7 +456,7 @@ export default function Dashboard() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => remove(product)}
+                    onClick={() => askDelete(product)}
                     disabled={busy}
                     className="rounded-sm border border-line p-1.5 text-muted transition-colors hover:border-sand hover:text-sand"
                     aria-label={`Delete ${product.name}`}
@@ -470,24 +474,51 @@ export default function Dashboard() {
             )}
           </div>
         </div>
+      ) : (
+        <CategoryManager
+          categories={categories}
+          loading={categoriesLoading}
+          error={categoriesError}
+          onChanged={refreshCategories}
+        />
+      )}
 
-        <form ref={formRef} onSubmit={save} aria-busy={busy} className="rounded border border-line bg-paper p-5">
-          <div className="flex items-center justify-between">
-            <p className="label text-ink">{editingId ? 'Edit product' : 'New product'}</p>
-            {editingId && (
-              <button type="button" onClick={startNew} disabled={busy} className="font-mono text-[10px] uppercase tracking-[0.14em] text-teal">
-                Cancel
-              </button>
-            )}
+      <Modal
+        open={dialogOpen && (dialog.mode === 'new' || dialog.mode === 'edit')}
+        title={editing ? 'Edit product' : 'New product'}
+        description={editing ? 'Change what you need and save. Everything else stays as it is.' : 'Fill in the product, then save it to the catalog.'}
+        onClose={closeDialog}
+        footer={
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <button type="button" onClick={closeDialog} disabled={busy} className="btn-ghost px-4 py-2.5 text-[12.5px]">
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="product-form"
+              disabled={busy || Boolean(imageError) || categoriesLoading || (!form.category && !categories.length)}
+              className="btn-primary px-5 py-2.5 text-[12.5px] disabled:opacity-60"
+            >
+              <Check className="h-4 w-4" />
+              <span>{busy ? 'Working…' : editing ? 'Save changes' : 'Add product'}</span>
+            </button>
           </div>
+        }
+      >
+        <form id="product-form" onSubmit={save} aria-busy={busy} className="space-y-4">
+          {dialogError && (
+            <p role="alert" className="rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-[12.5px] text-rose-800">
+              {dialogError}
+            </p>
+          )}
 
-          <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4">
+          <fieldset disabled={busy} className="min-w-0 space-y-4">
             <Field label="Name">
-              <input name="name" value={form.name} onChange={setField} className={inputClass} required />
+              <input name="name" value={form.name} onChange={setField} className={inputClass} required data-autofocus />
             </Field>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Reference" hint="Also the image folder name">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Reference">
                 <input name="reference" value={form.reference} onChange={setField} className={inputClass} required />
               </Field>
               <Field label="Manufacturer">
@@ -495,7 +526,7 @@ export default function Dashboard() {
               </Field>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Manufacturer ref">
                 <input name="manufacturerRef" value={form.manufacturerRef} onChange={setField} className={inputClass} />
               </Field>
@@ -540,17 +571,12 @@ export default function Dashboard() {
 
             <div>
               <p className="label">Specifications</p>
-              <div className="mt-1.5 grid grid-cols-2 gap-2">
+              <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {specFields.map(([name, label]) => (
-                  <input
-                    key={name}
-                    name={name}
-                    value={form[name]}
-                    onChange={setField}
-                    placeholder={label}
-                    aria-label={label}
-                    className={`${inputClass} mt-0`}
-                  />
+                  <label key={name} className="block">
+                    <span className="text-[11px] text-muted">{label}</span>
+                    <input name={name} value={form[name]} onChange={setField} className={`${inputClass} mt-1`} />
+                  </label>
                 ))}
               </div>
             </div>
@@ -638,22 +664,50 @@ export default function Dashboard() {
                 </div>
               )}
             </div>
-
-            <button type="submit" disabled={busy || Boolean(imageError) || categoriesLoading || (!form.category && !categories.length)} className="btn-primary w-full py-3 disabled:opacity-60">
-              <Check className="h-4 w-4" />
-              <span>{busy ? 'Working…' : editingId ? 'Save changes' : 'Add product'}</span>
-            </button>
           </fieldset>
         </form>
-      </div>
-      ) : (
-        <CategoryManager
-          categories={categories}
-          loading={categoriesLoading}
-          error={categoriesError}
-          onChanged={refreshCategories}
-        />
-      )}
+      </Modal>
+
+      <Modal
+        open={dialogOpen && dialog.mode === 'delete'}
+        title="Delete this product?"
+        size="sm"
+        onClose={closeDialog}
+        footer={
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <button type="button" onClick={closeDialog} disabled={busy} className="btn-ghost px-4 py-2.5 text-[12.5px]">
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmDelete}
+              disabled={busy}
+              className="inline-flex items-center gap-2 rounded-sm bg-rose-700 px-5 py-2.5 text-[12.5px] text-white transition-colors hover:bg-rose-800 disabled:opacity-60"
+            >
+              <Close className="h-3.5 w-3.5" />
+              {busy ? 'Deleting…' : 'Delete product'}
+            </button>
+          </div>
+        }
+      >
+        {deleting && (
+          <div className="space-y-3">
+            <p className="text-[13.5px] leading-relaxed text-ink">
+              You are about to delete <span className="font-medium">{deleting.name}</span>
+              {deleting.reference ? ` (${deleting.reference})` : ''}.
+            </p>
+            <p className="text-[12.5px] leading-relaxed text-muted">
+              Its images are deleted from the server too, and the product disappears from the catalog. This cannot be
+              undone.
+            </p>
+            {dialogError && (
+              <p role="alert" className="rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-[12.5px] text-rose-800">
+                {dialogError}
+              </p>
+            )}
+          </div>
+        )}
+      </Modal>
     </section>
   );
 }
